@@ -18,6 +18,18 @@ def read_message(io : IO)
   io.read_string(length)
 end
 
+class LSP::Server
+  def self.read_after_stack_value(io : IO, value : Int32)
+    fill_stack(value)
+    read(io)
+  end
+
+  @[NoInline]
+  private def self.fill_stack(value : Int32)
+    StaticArray(Int32, 4096).new(value).sum(0_i64)
+  end
+end
+
 describe LSP::Server do
   it "can handle a basic handshake and shutdown" do
     input = IO::Stapled.new(*IO.pipe)
@@ -42,5 +54,19 @@ describe LSP::Server do
   ensure
     input.try &.close
     output.try &.close
+  end
+
+  {0, -1, 1}.each do |value|
+    it "raises an IO error at the end of input (stack filled with #{value})" do
+      expect_raises(IO::EOFError) do
+        LSP::Server.read_after_stack_value(IO::Memory.new, value)
+      end
+    end
+
+    it "rejects a message without a length (stack filled with #{value})" do
+      expect_raises(Exception, "Content-Length is mandatory") do
+        LSP::Server.read_after_stack_value(IO::Memory.new("\r\n"), value)
+      end
+    end
   end
 end
