@@ -88,11 +88,11 @@ class LSP::Server
       end
     {% end %}
     
-    content_length = uninitialized Int32
+    content_length : Int32? = nil
     content_type = "application/vscode-jsonrpc; charset=utf-8"
 
     loop do
-      break if (header = io.gets).nil?
+      raise IO::EOFError.new if (header = io.gets).nil?
       header = header.chomp
       if header.size > 0
         name, value = header.split(':')
