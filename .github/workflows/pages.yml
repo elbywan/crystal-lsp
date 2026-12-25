@@ -1,5 +1,5 @@
-# Simple workflow for deploying static content to GitHub Pages
-name: Deploy static content to Pages
+# Generates the API documentation and deploys it to GitHub Pages
+name: Deploy docs to Pages
 
 on:
   # Runs on pushes targeting the default branch
@@ -30,6 +30,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+      - name: Install Crystal
+        uses: crystal-lang/install-crystal@v1
+      - name: Generate docs
+        run: crystal docs
       - name: Setup Pages
         uses: actions/configure-pages@v6
       - name: Upload artifact
